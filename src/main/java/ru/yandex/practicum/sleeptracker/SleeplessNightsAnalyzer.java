@@ -37,7 +37,7 @@ public class SleeplessNightsAnalyzer implements SleepAnalyzer {
         return new SleepAnalysisResult("Бессонных ночей", Math.max(sleepless, 0));
     }
 
-     static boolean crossesNight(SleepingSession s) {
+    static boolean crossesNight(SleepingSession s) {
         LocalDateTime start = s.getStart();
         LocalDateTime end = s.getEnd();
 
