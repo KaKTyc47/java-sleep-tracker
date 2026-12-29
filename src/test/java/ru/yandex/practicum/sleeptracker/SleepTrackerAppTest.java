@@ -1,9 +1,11 @@
 package ru.yandex.practicum.sleeptracker;
 
 import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SleepTrackerAppTest {
@@ -32,7 +34,10 @@ public class SleepTrackerAppTest {
         } catch (IOException e) {
             fail("запись файла не должна падать");
         } finally {
-            try { java.nio.file.Files.deleteIfExists(bad); } catch (IOException ignored) { }
+            try {
+                java.nio.file.Files.deleteIfExists(bad);
+            } catch (IOException ignored) {
+            }
         }
     }
 

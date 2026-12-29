@@ -31,7 +31,7 @@ public class SleepTrackerApp {
                     .map(line -> {
                         String[] parts = line.split(";");
                         LocalDateTime start = LocalDateTime.parse(parts[0], FORMATTER);
-                        LocalDateTime end   = LocalDateTime.parse(parts[1], FORMATTER);
+                        LocalDateTime end = LocalDateTime.parse(parts[1], FORMATTER);
                         SleepQuality q = SleepQuality.valueOf(parts[2]);
                         return new SleepingSession(start, end, q);
                     })
