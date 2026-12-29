@@ -1,5 +1,7 @@
 package ru.yandex.practicum.sleeptracker;
 
+import ru.yandex.practicum.sleeptracker.analyzer.*;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -8,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class SleepTrackerApp {
 
@@ -21,17 +24,19 @@ public class SleepTrackerApp {
     }
 
     public static List<SleepingSession> loadSessions(Path path) throws IOException {
-        return Files.lines(path)
-                .map(String::trim)
-                .filter(line -> !line.isEmpty())
-                .map(line -> {
-                    String[] parts = line.split(";");
-                    LocalDateTime start = LocalDateTime.parse(parts[0], FORMATTER);
-                    LocalDateTime end = LocalDateTime.parse(parts[1], FORMATTER);
-                    SleepQuality q = SleepQuality.valueOf(parts[2]);
-                    return new SleepingSession(start, end, q);
-                })
-                .collect(Collectors.toList());
+        try (Stream<String> lines = Files.lines(path)) {
+            return lines
+                    .map(String::trim)
+                    .filter(line -> !line.isEmpty())
+                    .map(line -> {
+                        String[] parts = line.split(";");
+                        LocalDateTime start = LocalDateTime.parse(parts[0], FORMATTER);
+                        LocalDateTime end   = LocalDateTime.parse(parts[1], FORMATTER);
+                        SleepQuality q = SleepQuality.valueOf(parts[2]);
+                        return new SleepingSession(start, end, q);
+                    })
+                    .collect(Collectors.toList());
+        }
     }
 
     public static void main(String[] args) throws IOException {

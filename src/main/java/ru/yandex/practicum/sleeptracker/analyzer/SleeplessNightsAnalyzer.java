@@ -1,4 +1,8 @@
-package ru.yandex.practicum.sleeptracker;
+package ru.yandex.practicum.sleeptracker.analyzer;
+
+import ru.yandex.practicum.sleeptracker.SleepAnalysisResult;
+import ru.yandex.practicum.sleeptracker.SleepAnalyzer;
+import ru.yandex.practicum.sleeptracker.SleepingSession;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,16 +20,15 @@ public class SleeplessNightsAnalyzer implements SleepAnalyzer {
             return new SleepAnalysisResult("Бессонных ночей", 0);
         }
 
-        LocalDateTime firstStart = sessions.get(0).getStart();
-        LocalDateTime lastEnd = sessions.get(sessions.size() - 1).getEnd();
+        LocalDateTime firstStart = sessions.getFirst().getStart();
+        LocalDateTime lastEnd = sessions.getLast().getEnd();
 
         LocalDate firstNight = firstStart.toLocalDate();
-        if (firstStart.toLocalTime().isAfter(LocalTime.of(12, 0))) {
-            firstNight = firstNight.plusDays(1);
-        }
         LocalDate lastNight = lastEnd.toLocalDate();
 
-        int totalNights = Period.between(firstNight, lastNight).getDays();
+        int totalNights = firstNight.equals(lastNight)
+                ? 1
+                : Period.between(firstNight, lastNight).getDays();
 
         long nightsWithSleep = sessions.stream()
                 .filter(SleeplessNightsAnalyzer::crossesNight)
@@ -34,7 +37,7 @@ public class SleeplessNightsAnalyzer implements SleepAnalyzer {
                 .count();
 
         long sleepless = totalNights - nightsWithSleep;
-        return new SleepAnalysisResult("Бессонных ночей", Math.max(sleepless, 0));
+        return new SleepAnalysisResult("Бессонных ночей", (long) Math.max(sleepless, 0));
     }
 
     static boolean crossesNight(SleepingSession s) {
@@ -44,8 +47,8 @@ public class SleeplessNightsAnalyzer implements SleepAnalyzer {
         if (!start.toLocalDate().equals(end.toLocalDate())) {
             return true;
         }
-        return !start.toLocalTime().isAfter(LocalTime.of(6, 0))
+        return !start.toLocalTime().isAfter(NIGHT_END)
                 || (start.toLocalTime().isAfter(LocalTime.of(12, 0))
-                && !end.toLocalTime().isAfter(LocalTime.of(6, 0)));
+                && !end.toLocalTime().isAfter(NIGHT_END));
     }
 }
